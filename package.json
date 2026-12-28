@@ -1,0 +1,34 @@
+{
+  "name": "vinyl-selector",
+  "version": "1.0.0",
+  "description": "Sélecteur aléatoire d'album à écouter parmi ma collection de vinyles. Cette application mobile est connectée à l'API de Discogs pour y récupérer les vinyles enregistrés dans ma collection.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "android": "npm run build && cap sync android"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arthur-lemenaheze/vinyl-selector.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/arthur-lemenaheze/vinyl-selector/issues"
+  },
+  "homepage": "https://github.com/arthur-lemenaheze/vinyl-selector#readme",
+  "dependencies": {
+    "@aparajita/capacitor-secure-storage": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
