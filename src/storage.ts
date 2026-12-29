@@ -4,6 +4,7 @@ import type { Credentials, Release, ReleaseDetails } from './discogs';
 const CREDENTIALS_KEY = 'discogs-credentials';
 const CACHE_KEY = 'vinyl-collection-cache';
 const LISTENED_KEY = 'vinyl-listened';
+const LISTENED_DATES_KEY = 'vinyl-listened-dates';
 const DETAILS_KEY = 'vinyl-release-details';
 
 // Bump when the shape of Release changes so that stale caches are re-synced.
@@ -54,6 +55,18 @@ export function saveListened(ids: ReadonlySet<number>): void {
   localStorage.setItem(LISTENED_KEY, JSON.stringify([...ids]));
 }
 
+export function loadListenedDates(): Partial<Record<number, string>> {
+  try {
+    return JSON.parse(localStorage.getItem(LISTENED_DATES_KEY) ?? '{}') as Partial<Record<number, string>>;
+  } catch {
+    return {};
+  }
+}
+
+export function saveListenedDates(dates: Partial<Record<number, string>>): void {
+  localStorage.setItem(LISTENED_DATES_KEY, JSON.stringify(dates));
+}
+
 function readDetails(): Record<number, ReleaseDetails> {
   try {
     return JSON.parse(localStorage.getItem(DETAILS_KEY) ?? '{}') as Record<number, ReleaseDetails>;
@@ -74,5 +87,6 @@ export async function clearAll(): Promise<void> {
   await SecureStorage.removeItem(CREDENTIALS_KEY);
   localStorage.removeItem(CACHE_KEY);
   localStorage.removeItem(LISTENED_KEY);
+  localStorage.removeItem(LISTENED_DATES_KEY);
   localStorage.removeItem(DETAILS_KEY);
 }

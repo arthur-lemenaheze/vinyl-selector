@@ -33,8 +33,8 @@ npm run android      # build web + copie dans le projet Android
 npx cap open android # ouvre le projet dans Android Studio
 ```
 
-Dans Android Studio : **Build → Build App Bundle(s) / APK(s) → Build APK(s)**, ou en ligne de commande dans `android/` : `gradlew assembleDebug`. L'APK se trouve dans `android/app/build/outputs/apk/debug/app-debug.apk`. Copie-le dans `releases/` (dossier ignoré par Git) sous un nom qui indique la version, par exemple `vinyl-selector-2.0.apk`, puis transfère-le sur le téléphone et installe-le (autorise l'installation depuis une source inconnue).
+Dans Android Studio : **Build → Build App Bundle(s) / APK(s) → Build APK(s)**, ou en ligne de commande dans `android/` : `gradlew assembleDebug`. L'APK se trouve dans `android/app/build/outputs/apk/debug/app-debug.apk`. Copie-le dans `releases/` (dossier ignoré par Git) sous un nom qui indique la version, par exemple `vinyl-selector-3.0.apk`, puis transfère-le sur le téléphone et installe-le (autorise l'installation depuis une source inconnue).
 
-**Mise à jour** : installe le nouvel APK par-dessus l'ancien. Android remplace l'application sans supprimer les données (identifiants, cache, écoutés), à condition que le `versionCode` soit supérieur à celui installé et que l'APK soit signé avec la même clé. Le `versionCode` et le `versionName` se règlent dans `android/app/build.gradle` (`versionCode 2`, `versionName "2.0"` pour cette version).
+**Mise à jour** : installe le nouvel APK par-dessus l'ancien. Android remplace l'application sans supprimer les données (identifiants, cache, écoutés), à condition que le `versionCode` soit supérieur à celui installé et que l'APK soit signé avec la même clé. Le `versionCode` et le `versionName` se règlent dans `android/app/build.gradle` (`versionCode 3`, `versionName "3.0"` pour cette version).
 
 Le projet Android est dans `android/` et est généré par Capacitor. Modifie le code dans `src/`, puis relance `npm run android`.

@@ -28,16 +28,18 @@ import {
   loadCachedDetails,
   loadCredentials,
   loadListened,
+  loadListenedDates,
   saveCachedCollection,
   saveCachedDetails,
   saveCredentials,
   saveListened,
+  saveListenedDates,
 } from './storage';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('Élément #app introuvable');
 
-type Tab = 'collection' | 'stats';
+type Tab = 'collection' | 'stats' | 'history';
 
 const FILTER_LABELS: Record<keyof Filters, string> = {
   genre: 'Genre',
@@ -54,6 +56,7 @@ let sortDescending = false;
 let searchText = '';
 let filters: Filters = { ...NO_FILTERS };
 let listened = new Set<number>();
+let listenedDates: Partial<Record<number, string>> = {};
 let tab: Tab = 'collection';
 let refreshList: (() => void) | null = null;
 let syncController: AbortController | null = null;
@@ -102,9 +105,15 @@ function isListened(release: Release): boolean {
 }
 
 function setListened(release: Release, value: boolean): void {
-  if (value) listened.add(release.id);
-  else listened.delete(release.id);
+  if (value) {
+    listened.add(release.id);
+    listenedDates[release.id] = new Date().toISOString();
+  } else {
+    listened.delete(release.id);
+    delete listenedDates[release.id];
+  }
   saveListened(listened);
+  saveListenedDates(listenedDates);
 }
 
 function isAbortError(error: unknown): boolean {
@@ -443,12 +452,64 @@ function tabBar(active: Tab): HTMLElement {
     });
     return button;
   };
-  return h('nav', { class: 'tabbar', 'aria-label': 'Navigation' }, makeTab('collection', 'Collection'), makeTab('stats', 'Statistiques'));
+  return h(
+    'nav',
+    { class: 'tabbar', 'aria-label': 'Navigation' },
+    makeTab('collection', 'Collection'),
+    makeTab('history', 'Historique'),
+    makeTab('stats', 'Statistiques'),
+  );
 }
 
 function render(): void {
   if (tab === 'stats') renderStats();
+  else if (tab === 'history') renderHistory();
   else renderCollection();
+}
+
+function renderHistory(): void {
+  refreshList = null;
+  const played = releases
+    .filter(isListened)
+    .sort((a, b) => (listenedDates[b.id] ?? '').localeCompare(listenedDates[a.id] ?? '') || byArtistThenTitle(a, b));
+  const items = played.map((release) => {
+    const date = listenedDates[release.id];
+    const item = h(
+      'li',
+      { class: 'item listened' },
+      cover(release, 'item-cover'),
+      h(
+        'div',
+        { class: 'item-text' },
+        h('strong', {}, release.artist),
+        h('span', {}, release.title),
+        h(
+          'small',
+          { class: 'muted' },
+          date ? `Écouté le ${new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Date inconnue',
+        ),
+      ),
+    );
+    item.addEventListener('click', () => openSheet(release));
+    return item;
+  });
+
+  app!.replaceChildren(
+    h(
+      'main',
+      { class: 'collection stats' },
+      h(
+        'header',
+        {},
+        h('h1', {}, 'Historique'),
+        h('p', { class: 'muted' }, `${played.length} disque${played.length > 1 ? 's' : ''} écouté${played.length > 1 ? 's' : ''}`),
+      ),
+      played.length
+        ? h('ul', { class: 'list' }, ...items)
+        : h('p', { class: 'muted center' }, 'Aucun disque marqué comme écouté pour le moment.'),
+      tabBar('history'),
+    ),
+  );
 }
 
 function renderStats(): void {
@@ -463,7 +524,9 @@ function renderStats(): void {
     const confirmed = await confirmDialog('Effacer l’historique des disques écoutés ?', 'Effacer');
     if (!confirmed) return;
     listened = new Set();
+    listenedDates = {};
     saveListened(listened);
+    saveListenedDates(listenedDates);
     renderStats();
   });
 
@@ -595,6 +658,7 @@ function renderCollection(error = ''): void {
     syncedAt = null;
     lastPickId = undefined;
     listened = new Set();
+    listenedDates = {};
     filters = { ...NO_FILTERS };
     searchText = '';
     tab = 'collection';
@@ -625,6 +689,7 @@ async function boot(): Promise<void> {
   app!.replaceChildren(placeholder);
   try {
     listened = loadListened();
+    listenedDates = loadListenedDates();
     credentials = await loadCredentials();
     if (!credentials) return renderSetup();
 
